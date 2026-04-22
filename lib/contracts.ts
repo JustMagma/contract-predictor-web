@@ -65,16 +65,20 @@ export function getUpcomingCollectibles() {
   return new Map(entries.filter((entry): entry is readonly [string, ContractRecord] => Boolean(entry[1])));
 }
 
-export function getSeasonalSpotlights() {
-  return seasonalPanels
-    .map(([seasonCode, seasonLabel]) => {
-      const contract = contracts
-        .filter((row) => row.season === seasonCode)
-        .sort(byPredictedDate)[0];
+export function getSeasonalSpotlights(): Array<{ seasonLabel: string; contract: ContractRecord }> {
+  const results: Array<{ seasonLabel: string; contract: ContractRecord }> = [];
 
-      return contract ? { seasonLabel, contract } : null;
-    })
-    .filter((item): item is { seasonLabel: string; contract: ContractRecord } => Boolean(item));
+  for (const [seasonCode, seasonLabel] of seasonalPanels) {
+    const contract = contracts
+      .filter((row) => row.season === seasonCode)
+      .sort(byPredictedDate)[0];
+
+    if (contract) {
+      results.push({ seasonLabel, contract });
+    }
+  }
+
+  return results;
 }
 
 export function formatDisplayDate(dateString: string) {
